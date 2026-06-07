@@ -1,0 +1,187 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Card from '../components/Card.astro';
+import Tag from '../components/Tag.astro';
+
+const allWorks = [
+  { id: 1, title: "Quantum OS", category: "System Design", description: "A minimalist operating system interface built for edge-AI devices.", tags: ["UX", "Systems"], image: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=800&auto=format&fit=crop" },
+  { id: 2, title: "Neo Protocol", category: "Web3", description: "Visual identity and application design for a decentralized finance protocol.", tags: ["Branding", "UI"], image: "https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=800&auto=format&fit=crop" },
+  { id: 3, title: "Flow State", category: "Productivity", description: "An AI-powered text editor that adapts to your writing patterns.", tags: ["Product", "AI"], image: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?q=80&w=800&auto=format&fit=crop" },
+  { id: 4, title: "Lumina API", category: "Developer Tools", description: "Documentation portal and SDK design for a computer vision API.", tags: ["UX", "Docs"], image: "https://images.unsplash.com/photo-1555949963-aa79dcee981c?q=80&w=800&auto=format&fit=crop" },
+  { id: 5, title: "Earth & Moss", category: "Design System", description: "The underlying design language powering this portfolio.", tags: ["UI", "Systems"], image: "https://images.unsplash.com/photo-1518173946687-a4c8892bbd9f?q=80&w=800&auto=format&fit=crop" }
+];
+
+const allTags = [...new Set(allWorks.map(w => w.tags).flat())];
+---
+
+<Layout title="Works | HL.">
+  <div class="container section">
+    <div class="header-section">
+      <h1>Selected Works</h1>
+      <p class="text-secondary">A collection of projects spanning systems design, UI architecture, and AI integrations.</p>
+    </div>
+
+    <!-- Filter System (Client-side) -->
+    <div class="filter-section">
+      <button class="filter-btn active" data-filter="all">All</button>
+      {allTags.map(tag => (
+        <button class="filter-btn" data-filter={tag}>{tag}</button>
+      ))}
+    </div>
+
+    <div class="grid-2" id="works-grid">
+      {allWorks.map(work => (
+        <div class="work-item" data-tags={work.tags.join(',')}>
+          <Card href="#" class="work-card">
+            <div class="work-image-container">
+              <img src={work.image} alt={work.title} class="work-image" loading="lazy" />
+            </div>
+            <div class="work-info">
+              <div class="work-meta text-sm text-secondary font-mono">{work.category}</div>
+              <h3 class="work-title">{work.title}</h3>
+              <p class="work-description text-secondary">{work.description}</p>
+              <div class="work-tags mt-auto">
+                {work.tags.map(tag => (
+                  <Tag name={tag} />
+                ))}
+              </div>
+            </div>
+          </Card>
+        </div>
+      ))}
+    </div>
+  </div>
+</Layout>
+
+<style>
+  .section {
+    padding-top: 4rem;
+    padding-bottom: 4rem;
+  }
+
+  .header-section {
+    margin-bottom: 3rem;
+  }
+
+  .filter-section {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 3rem;
+  }
+
+  .filter-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--secondary-text);
+    padding: 0.5rem 1rem;
+    border-radius: 9999px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .filter-btn:hover {
+    border-color: var(--accent);
+    color: var(--primary-text);
+  }
+
+  .filter-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #F0E6DC;
+  }
+
+  /* Work Cards */
+  .work-item {
+    display: block;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+  }
+
+  .work-item.hidden {
+    display: none;
+    opacity: 0;
+    transform: scale(0.95);
+  }
+
+  .work-card {
+    padding: 0;
+    overflow: hidden;
+    height: 100%;
+  }
+
+  .work-image-container {
+    height: 240px;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .work-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+  }
+
+  .work-card:hover .work-image {
+    transform: scale(1.05);
+  }
+
+  .work-info {
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+
+  .work-meta {
+    margin-bottom: 0.5rem;
+  }
+
+  .work-title {
+    font-size: 1.5rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .work-description {
+    font-size: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .work-tags {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  
+  .mt-auto { margin-top: auto; padding-top: 1.5rem; }
+</style>
+
+<script>
+  const filterBtns = document.querySelectorAll('.filter-btn');
+  const workItems = document.querySelectorAll('.work-item');
+
+  filterBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      // Update active state
+      filterBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      const filter = btn.getAttribute('data-filter');
+
+      workItems.forEach(item => {
+        if (filter === 'all') {
+          item.classList.remove('hidden');
+        } else {
+          const tags = item.getAttribute('data-tags').split(',');
+          if (tags.includes(filter)) {
+            item.classList.remove('hidden');
+          } else {
+            item.classList.add('hidden');
+          }
+        }
+      });
+    });
+  });
+</script>

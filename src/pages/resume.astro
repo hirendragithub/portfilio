@@ -1,0 +1,288 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Button from '../components/Button.astro';
+import Tag from '../components/Tag.astro';
+
+const experience = [
+  { role: "Lead Systems Designer", company: "Acme Corp", period: "2023 - Present", description: "Architected the frontend infrastructure for a suite of enterprise AI tools. Managed a team of 4 designers and 6 engineers." },
+  { role: "Senior UX Engineer", company: "Global Tech", period: "2020 - 2023", description: "Developed a comprehensive design system used across 12 distinct products. Improved accessibility compliance to WCAG 2.1 AA." },
+  { role: "Frontend Developer", company: "Startup Inc", period: "2018 - 2020", description: "Built dynamic dashboards using React and D3.js for real-time data visualization." }
+];
+
+const education = [
+  { degree: "M.S. Human-Computer Interaction", institution: "Tech University", period: "2016 - 2018" },
+  { degree: "B.S. Computer Science", institution: "State College", period: "2012 - 2016" }
+];
+
+const skills = {
+  "Design": ["UI/UX", "Design Systems", "Prototyping", "Figma", "Typography"],
+  "Engineering": ["TypeScript", "React/Next.js", "Astro", "CSS/Sass", "Node.js"],
+  "Other": ["Technical Writing", "Agile", "User Research"]
+};
+---
+
+<Layout title="Resume | HL.">
+  <div class="container section">
+    <div class="header-section flex-header">
+      <div>
+        <h1>Resume</h1>
+        <p class="text-secondary">A summary of my professional background.</p>
+      </div>
+      <Button href="/contact" variant="primary">Download PDF</Button>
+    </div>
+
+    <div class="resume-grid">
+      <!-- Main Content: Timeline -->
+      <div class="resume-main">
+        <section class="resume-section">
+          <h2>Experience</h2>
+          <div class="timeline">
+            {experience.map((job) => (
+              <div class="timeline-item">
+                <div class="timeline-marker"></div>
+                <div class="timeline-content card glass">
+                  <div class="timeline-header">
+                    <h3 class="role">{job.role}</h3>
+                    <span class="period text-sm font-mono text-muted">{job.period}</span>
+                  </div>
+                  <div class="company text-secondary font-mono mb-2">{job.company}</div>
+                  <p class="description">{job.description}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section class="resume-section">
+          <h2>Education</h2>
+          <div class="timeline">
+            {education.map((edu) => (
+              <div class="timeline-item">
+                <div class="timeline-marker"></div>
+                <div class="timeline-content card">
+                  <div class="timeline-header">
+                    <h3 class="role">{edu.degree}</h3>
+                    <span class="period text-sm font-mono text-muted">{edu.period}</span>
+                  </div>
+                  <div class="company text-secondary font-mono">{edu.institution}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      </div>
+
+      <!-- Sidebar: Skills & Acc -->
+      <aside class="resume-sidebar">
+        <section class="resume-section">
+          <h2>Skills Dashboard</h2>
+          <div class="skills-groups">
+            {Object.entries(skills).map(([category, items]) => (
+              <div class="skill-group">
+                <h4 class="text-sm font-mono text-muted mb-2 uppercase">{category}</h4>
+                <div class="skills-tags">
+                  {items.map(skill => (
+                    <Tag name={skill} />
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section class="resume-section">
+          <h2>Certifications</h2>
+          <div class="accordion">
+            <details class="accordion-item card" open>
+              <summary class="accordion-header">AWS Certified Solutions Architect</summary>
+              <div class="accordion-content text-secondary text-sm mt-2">
+                Issued by Amazon Web Services. Valid through 2027. Covers scalable system design and deployment.
+              </div>
+            </details>
+            <details class="accordion-item card">
+              <summary class="accordion-header">Nielsen Norman UX Certification</summary>
+              <div class="accordion-content text-secondary text-sm mt-2">
+                Specialty in Interaction Design.
+              </div>
+            </details>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </div>
+</Layout>
+
+<style>
+  .section {
+    padding-top: 4rem;
+    padding-bottom: 4rem;
+  }
+
+  .header-section {
+    margin-bottom: 4rem;
+  }
+
+  .flex-header {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    align-items: flex-start;
+  }
+
+  @media (min-width: 768px) {
+    .flex-header {
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+    }
+  }
+
+  .resume-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 4rem;
+  }
+
+  @media (min-width: 1024px) {
+    .resume-grid {
+      flex-direction: row;
+    }
+  }
+
+  .resume-main {
+    flex: 1;
+    max-width: 48rem;
+  }
+
+  .resume-sidebar {
+    width: 100%;
+    max-width: 320px;
+    display: flex;
+    flex-direction: column;
+    gap: 3rem;
+  }
+
+  .resume-section h2 {
+    font-size: 1.5rem;
+    margin-bottom: 2rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* Timeline System */
+  .timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    position: relative;
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 7px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background-color: var(--border);
+  }
+
+  .timeline-item {
+    position: relative;
+    padding-left: 2.5rem;
+  }
+
+  .timeline-marker {
+    position: absolute;
+    left: 0;
+    top: 0.25rem;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background-color: var(--bg);
+    border: 2px solid var(--accent);
+    z-index: 1;
+    transition: background-color 0.3s ease;
+  }
+
+  .timeline-item:hover .timeline-marker {
+    background-color: var(--accent);
+  }
+
+  .timeline-content {
+    padding: 1.5rem;
+  }
+
+  .timeline-header {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin-bottom: 0.5rem;
+  }
+
+  @media (min-width: 640px) {
+    .timeline-header {
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+    }
+  }
+
+  .role {
+    font-size: 1.25rem;
+    margin: 0;
+  }
+
+  .mb-2 { margin-bottom: 0.5rem; }
+  .mt-2 { margin-top: 0.5rem; }
+
+  /* Skills */
+  .skills-groups {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .skills-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  /* Accordion */
+  .accordion {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .accordion-item {
+    padding: 1rem;
+  }
+
+  .accordion-header {
+    font-weight: 500;
+    cursor: pointer;
+    list-style: none; /* Hide default arrow */
+    position: relative;
+    padding-right: 1.5rem;
+  }
+
+  .accordion-header::-webkit-details-marker {
+    display: none;
+  }
+
+  .accordion-header::after {
+    content: '+';
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: var(--font-mono);
+    color: var(--muted-text);
+  }
+
+  details[open] .accordion-header::after {
+    content: '−';
+  }
+</style>

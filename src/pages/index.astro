@@ -1,0 +1,468 @@
+---
+import { getCollection } from "astro:content";
+import Layout from "../layouts/Layout.astro";
+import Button from "../components/Button.astro";
+import Card from "../components/Card.astro";
+import Tag from "../components/Tag.astro";
+
+const allPosts = await getCollection("blog");
+const latestPosts = allPosts
+  .sort(
+    (a, b) => new Date(b.data.date).valueOf() - new Date(a.data.date).valueOf(),
+  )
+  .slice(0, 3);
+
+// Mock featured work data
+const works = [
+  {
+    title: "Quantum OS",
+    category: "System Design",
+    description:
+      "A minimalist operating system interface built for edge-AI devices.",
+    tags: ["UX", "Systems"],
+    image:
+      "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=800&auto=format&fit=crop",
+  },
+  {
+    title: "Neo Protocol",
+    category: "Web3",
+    description:
+      "Visual identity and application design for a decentralized finance protocol.",
+    tags: ["Branding", "UI"],
+    image:
+      "https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=800&auto=format&fit=crop",
+  },
+  {
+    title: "Flow State",
+    category: "Productivity",
+    description:
+      "An AI-powered text editor that adapts to your writing patterns.",
+    tags: ["Product", "AI"],
+    image:
+      "https://images.unsplash.com/photo-1498050108023-c5249f4df085?q=80&w=800&auto=format&fit=crop",
+  },
+];
+---
+
+<!-- ============================================================ PAGE LOADER — only
+lives here, only runs on first-ever visit
+============================================================ -->
+<div id="page-loader">
+  <div class="loader-logo">HL.</div>
+  <div class="loader-bar-container">
+    <div class="loader-bar" id="loader-bar"></div>
+  </div>
+</div>
+
+<!-- your existing home page content below -->
+<slot />
+
+<!-- Loader script — must be is:inline so it runs before paint -->
+<script is:inline>
+  (function () {
+    var loader = document.getElementById("page-loader");
+    var bar = document.getElementById("loader-bar");
+
+    // Only play the animation on the very first session visit
+    if (loader && bar && !sessionStorage.getItem("hasVisited")) {
+      sessionStorage.setItem("hasVisited", "true");
+
+      // 1. Give the browser one frame to paint, then start the bar
+      requestAnimationFrame(function () {
+        bar.style.width = "100%"; // CSS transition: width 0.8s
+      });
+
+      // 2. Wait for bar to finish (800ms) + small hold (200ms) = 1000ms
+      setTimeout(function () {
+        loader.style.opacity = "0";
+        loader.style.visibility = "hidden";
+
+        // 3. Remove from layout after the 0.5s CSS fade-out finishes
+        setTimeout(function () {
+          loader.style.display = "none";
+        }, 500);
+      }, 1000);
+    } else if (loader) {
+      // Returning visitor or navigated here via view-transition — hide instantly
+      loader.style.display = "none";
+    }
+  })();
+</script>
+
+<style>
+  /* Loader lives only on this page, so the CSS lives here too */
+  #page-loader {
+    position: fixed;
+    inset: 0;
+    background-color: var(--bg);
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    /* smooth fade-out driven by the JS above */
+    transition:
+      opacity 0.5s ease-out,
+      visibility 0.5s ease-out;
+  }
+
+  .loader-logo {
+    font-size: 3rem;
+    font-weight: 700;
+    color: var(--primary-text);
+    letter-spacing: -0.05em;
+    margin-bottom: 2rem;
+  }
+
+  .loader-bar-container {
+    width: 200px;
+    height: 2px;
+    background-color: var(--elevated);
+    overflow: hidden;
+    border-radius: 2px;
+  }
+
+  .loader-bar {
+    width: 0%;
+    height: 100%;
+    background-color: var(--accent);
+    transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+</style>
+
+<Layout title="HL. | Building AI-powered experiences">
+  <!-- Hero Section -->
+  <section class="hero-section container">
+    <div class="hero-content">
+      <h1 class="hero-title">Building AI-powered experiences that matter.</h1>
+      <p class="hero-subtitle text-secondary">
+        Specializing in systems design, organic user interfaces, and
+        human-computer interaction for the next generation of software.
+      </p>
+      <div class="hero-ctas">
+        <Button href="/works" variant="primary">View Work</Button>
+        <Button href="/contact">Get in Touch</Button>
+      </div>
+    </div>
+    <div class="hero-background-accent"></div>
+  </section>
+
+  <!-- Featured Work -->
+  <section class="section container">
+    <div class="section-header">
+      <div class="text-muted text-sm uppercase tracking-wide font-mono mb-2">
+        Selected Projects
+      </div>
+      <h2>Featured Work</h2>
+    </div>
+    <div class="grid-3">
+      {
+        works.map((work) => (
+          <Card href="/works" class="work-card">
+            <div class="work-image-container">
+              <img
+                src={work.image}
+                alt={work.title}
+                class="work-image"
+                loading="lazy"
+              />
+            </div>
+            <div class="work-info">
+              <div class="work-meta text-sm text-secondary font-mono">
+                {work.category}
+              </div>
+              <h3 class="work-title">{work.title}</h3>
+              <p class="work-description text-secondary">{work.description}</p>
+              <div class="work-tags mt-auto">
+                {work.tags.map((tag) => (
+                  <Tag name={tag} />
+                ))}
+              </div>
+            </div>
+          </Card>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- Latest Blog -->
+  <section class="section container">
+    <div class="section-header">
+      <div class="text-muted text-sm uppercase tracking-wide font-mono mb-2">
+        Writing
+      </div>
+      <h2>Latest Thoughts</h2>
+    </div>
+    <div class="blog-preview-list">
+      {
+        latestPosts.map((post) => (
+          <Card href={`/blog/${post.id}`} class="blog-preview-card">
+            <div class="blog-meta text-muted text-sm font-mono mb-2">
+              <time datetime={post.data.date}>
+                {new Date(post.data.date).toLocaleDateString("en-US", {
+                  year: "numeric",
+                  month: "short",
+                  day: "numeric",
+                })}
+              </time>
+              {post.data.readingTime && <span class="divider">•</span>}
+              {post.data.readingTime && <span>{post.data.readingTime}</span>}
+            </div>
+            <h3 class="blog-title">{post.data.title}</h3>
+            <p class="blog-excerpt text-secondary">{post.data.description}</p>
+            <div class="blog-tags mt-2">
+              {post.data.tags.map((tag) => (
+                <Tag name={tag} />
+              ))}
+            </div>
+          </Card>
+        ))
+      }
+    </div>
+    <div class="mt-8 text-center">
+      <Button href="/blog">Read all posts</Button>
+    </div>
+  </section>
+
+  <!-- Consulting Section -->
+  <section class="consulting-section container">
+    <div class="consulting-card card glass">
+      <div class="consulting-content">
+        <div class="text-muted text-sm uppercase tracking-wide font-mono mb-2">
+          CONSULTING
+        </div>
+        <h2 class="consulting-title">
+          Work on systems, AI, and high-performance web experiences
+        </h2>
+        <p class="consulting-description text-secondary">
+          Available for select consulting engagements. I help teams architect
+          resilient frontend systems, integrate AI capabilities naturally into
+          user flows, and design minimalist, high-impact interfaces.
+        </p>
+        <div class="consulting-ctas mt-6">
+          <Button href="/contact" variant="primary">Explore Consulting</Button>
+          <a
+            href="/contact"
+            class="text-muted text-sm font-mono hover-accent ml-4"
+            >Or send a quick message →</a
+          >
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .hero-section {
+    padding-top: 8rem;
+    padding-bottom: 6rem;
+    position: relative;
+    min-height: 80vh;
+    display: flex;
+    align-items: center;
+  }
+
+  .hero-content {
+    max-width: 48rem;
+    position: relative;
+    z-index: 10;
+  }
+
+  .hero-title {
+    font-size: 3.5rem;
+    line-height: 1.1;
+    margin-bottom: 1.5rem;
+  }
+
+  @media (min-width: 768px) {
+    .hero-title {
+      font-size: 4.5rem;
+    }
+  }
+
+  .hero-subtitle {
+    font-size: 1.25rem;
+    line-height: 1.6;
+    margin-bottom: 2.5rem;
+    max-width: 36rem;
+  }
+
+  .hero-ctas {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .hero-background-accent {
+    position: absolute;
+    top: 20%;
+    right: 5%;
+    width: 40vw;
+    height: 40vw;
+    background: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--accent) 15%, transparent) 0%,
+      transparent 70%
+    );
+    border-radius: 50%;
+    z-index: 0;
+    pointer-events: none;
+    filter: blur(40px);
+  }
+
+  .section {
+    padding-top: 5rem;
+    padding-bottom: 5rem;
+  }
+
+  .section-header {
+    margin-bottom: 3rem;
+  }
+
+  .mb-2 {
+    margin-bottom: 0.5rem;
+  }
+  .mt-2 {
+    margin-top: 0.5rem;
+  }
+  .mt-6 {
+    margin-top: 1.5rem;
+  }
+  .mt-8 {
+    margin-top: 2rem;
+  }
+  .mt-auto {
+    margin-top: auto;
+    padding-top: 1.5rem;
+  }
+  .ml-4 {
+    margin-left: 1rem;
+  }
+
+  .hover-accent:hover {
+    color: var(--accent);
+  }
+
+  /* Work Cards */
+  .work-card {
+    padding: 0;
+    overflow: hidden;
+    height: 100%;
+  }
+
+  .work-image-container {
+    height: 200px;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .work-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+  }
+
+  .work-card:hover .work-image {
+    transform: scale(1.05);
+  }
+
+  .work-info {
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+
+  .work-meta {
+    margin-bottom: 0.5rem;
+  }
+
+  .work-title {
+    font-size: 1.25rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .work-description {
+    font-size: 0.875rem;
+    margin-bottom: 1rem;
+  }
+
+  .work-tags {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  /* Blog Preview */
+  .blog-preview-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .blog-preview-card {
+    display: block;
+    padding: 2rem;
+  }
+
+  .blog-title {
+    font-size: 1.5rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .blog-excerpt {
+    font-size: 1rem;
+  }
+
+  /* Consulting */
+  .consulting-section {
+    padding-top: 5rem;
+    padding-bottom: 8rem;
+  }
+
+  .consulting-card {
+    padding: 4rem 2rem;
+    text-align: center;
+    background: linear-gradient(
+      135deg,
+      var(--surface) 0%,
+      color-mix(in srgb, var(--bg) 50%, var(--surface)) 100%
+    );
+  }
+
+  @media (min-width: 768px) {
+    .consulting-card {
+      padding: 5rem 4rem;
+    }
+  }
+
+  .consulting-content {
+    max-width: 48rem;
+    margin: 0 auto;
+  }
+
+  .consulting-title {
+    font-size: 2rem;
+    margin-bottom: 1.5rem;
+  }
+
+  @media (min-width: 768px) {
+    .consulting-title {
+      font-size: 2.5rem;
+    }
+  }
+
+  .consulting-description {
+    font-size: 1.125rem;
+    line-height: 1.7;
+  }
+
+  .consulting-ctas {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+</style>
